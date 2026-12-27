@@ -1,0 +1,11 @@
+"use strict";
+
+const STATIC_DIRECTORY_PATH = "static",
+      TEMPLATE_DIRECTORY_PATH = "template",
+      INDEX_PAGE_TEMPLATE_FILE_NAME = "index.html";
+
+module.exports = {
+  STATIC_DIRECTORY_PATH,
+  TEMPLATE_DIRECTORY_PATH,
+  INDEX_PAGE_TEMPLATE_FILE_NAME
+};
