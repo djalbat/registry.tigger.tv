@@ -51,6 +51,15 @@ function redirect(response, location) {
   response.end();
 }
 
+function notFound(response) {
+  const statusCode = FOUND_302_STATUS_CODE,
+        headers = {};
+
+  response.writeHead(statusCode, headers);
+
+  response.end();
+}
+
 function noContent(response) {
   const statusCode = NO_CONTENT_204_STATUS_CODE,
         headers = {};
@@ -64,6 +73,7 @@ module.exports = {
   html,
   json,
   plain,
+  notFound,
   redirect,
   noContent
 };
