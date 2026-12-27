@@ -1,0 +1,18 @@
+{
+  "environments": [
+    {
+      "port": 8802,
+      "registryHost": "TIGGER_REGISTRY_HOST",
+      "oAuth": {
+        "xomi": {
+          "clientId": "XOMI_TIGGER_CLIENT_ID",
+          "clientSecret": "XOMI_TIGGER_CLIENT_SECRET",
+          "clientHost": "XOMI_TIGGER_CLIENT_HOST",
+          "redirectURI": "XOMI_TIGGER_REDIRECT_URI",
+          "accountHost": "XOMI_ACCOUNT_HOST",
+          "authenticateHost": "XOMI_AUTHENTICATE_HOST"
+        }
+      }
+    }
+  ]
+}
