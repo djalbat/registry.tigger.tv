@@ -1,7 +1,6 @@
 "use strict";
 
-const { Readable } = require("stream"),
-      { requestUtilities } = require("necessary");
+const { requestUtilities } = require("necessary");
 
 const { badGateway } = require("../utilities/status"),
       { maskHeaders } = require("../utilities/headers"),
