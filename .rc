@@ -2,7 +2,6 @@
   "environments": [
     {
       "port": 8801,
-      "registryHost": "TIGGER_REGISTRY_HOST",
       "oAuth": {
         "xomi": {
           "clientId": "XOMI_TIGGER_CLIENT_ID",
