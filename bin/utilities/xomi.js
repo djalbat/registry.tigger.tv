@@ -5,16 +5,16 @@ const xomi = require("@djalbat/xomi");
 const { configurationUtilities } = require("necessary");
 
 const { rc } = configurationUtilities,
-      { account: xomiAccount } = xomi;
+      { authenticate } = xomi;
 
-function account(identityTokenOrUsername, callback) {
+function authorise(accessToken, callback) {
   const configuration = getConfiguration();
 
-  xomiAccount(configuration, identityTokenOrUsername, callback);
+  authenticate.authorise(configuration, accessToken, callback);
 }
 
 module.exports = {
-  account
+  authorise
 };
 
 function getConfiguration() {

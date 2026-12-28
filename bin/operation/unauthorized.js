@@ -1,6 +1,7 @@
 "use strict";
 
-const { unauthorized } = require("../utilities/status"),
+const { authorise } = require("../utilities/xomi"),
+      { unauthorized } = require("../utilities/status"),
       { accessTokenFromRequest } = require("../utilities/request");
 
 function unauthorizedOperation(next, done, context) {
@@ -15,11 +16,11 @@ function unauthorizedOperation(next, done, context) {
     return;
   }
 
-  Object.assign(context, {
-    accessToken
-  });
+  authorise(accessToken, (error, message, username, emailAddress, identityToken) => {
+    debugger
 
-  next();
+    next();
+  });
 }
 
 module.exports = unauthorizedOperation;

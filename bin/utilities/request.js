@@ -12,7 +12,7 @@ function accessTokenFromRequest(request) {
   const { headers } = request,
         { authorization = null } = headers;
 
-  if (authorization !== undefined) {
+  if (authorization !== null) {
     const parts = authorization.split(SINGLE_SPACE),
           firstPart = first(parts);
 
@@ -23,7 +23,8 @@ function accessTokenFromRequest(request) {
     }
   }
 
-  return accessToken;}
+  return accessToken;
+}
 
 module.exports = {
   accessTokenFromRequest
