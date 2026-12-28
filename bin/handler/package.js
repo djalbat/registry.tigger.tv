@@ -1,7 +1,7 @@
 "use strict";
 
 const okOperation = require("../operation/ok"),
-      packagenameOperation = require("../operation/packagename"),
+      packagenameOperation = require("../operation/packageName"),
       unauthorizedOperation = require("../operation/unauthorized"),
       remoteRequestOperation = require("../operation/remoteRequest"),
       remoteResponseOperation = require("../operation/remoteResponse");
