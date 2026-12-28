@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@djalbat/xomi": "^3.2.80",
+    "easy": "^25.1.6",
     "inference": "^2.0.150",
     "lively-cli": "^3.0.3",
     "necessary": "^17.7.4",
