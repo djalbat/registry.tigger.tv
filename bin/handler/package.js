@@ -10,7 +10,7 @@ const { executeOperations } = require("../utilities/operations");
 
 function packageHandler(request, response) {
   const operations = [
-          packagenameOperation,
+          // packagenameOperation,
           unauthorizedOperation,
           remoteRequestOperation,
           remoteResponseOperation,
