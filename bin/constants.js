@@ -2,6 +2,7 @@
 
 const BEARER = "Bearer",
       SINGLE_SPACE = " ",
+      ACCESS_TOKEN_DELAY = 60000,
       STATIC_DIRECTORY_PATH = "static",
       TEMPLATE_DIRECTORY_PATH = "template",
       REMOTE_NPM_REGISTRY_HOST = "https://registry.npmjs.org",
@@ -10,6 +11,7 @@ const BEARER = "Bearer",
 module.exports = {
   BEARER,
   SINGLE_SPACE,
+  ACCESS_TOKEN_DELAY,
   STATIC_DIRECTORY_PATH,
   TEMPLATE_DIRECTORY_PATH,
   REMOTE_NPM_REGISTRY_HOST,

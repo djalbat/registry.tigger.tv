@@ -1,6 +1,7 @@
 "use strict";
 
-const { authorise } = require("../utilities/xomi"),
+const { get, set } = require("../cache/access"),
+      { authorise } = require("../utilities/xomi"),
       { unauthorized } = require("../utilities/status"),
       { accessTokenFromRequest } = require("../utilities/request");
 
@@ -16,14 +17,28 @@ function unauthorizedOperation(next, done, context) {
     return;
   }
 
+  const username = get(accessToken);
+
+  if (username !== null) {
+    Object.assign(context, {
+      username
+    });
+
+    next();
+
+    return;
+  }
+
   authorise(accessToken, (error, message, username, emailAddress, identityToken) => {
-    if (username == null) {
+    if (username === null) {
       unauthorized(context);
 
       done();
 
       return;
     }
+
+    set(accessToken, username);
 
     Object.assign(context, {
       username
