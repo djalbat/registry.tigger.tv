@@ -1,9 +1,31 @@
 "use strict";
 
-const httpResponse = require("../httpResponse");
+const okOperation = require("../operation/ok"),
+      unauthorizedOperation = require("../operation/unauthorized");
+
+const { executeOperations } = require("../utilities/operations");
 
 function packageHandler(request, response) {
-  httpResponse.notFound(response);
+  const operations = [
+          unauthorizedOperation,
+          okOperation
+        ],
+        context = {
+          request,
+          response
+        };
+
+  executeOperations(operations, (ok) => {
+    const { statusCode } = context;
+
+    if (!ok) {
+      debugger
+
+      return;
+    }
+
+    debugger
+  }, context);
 }
 
 module.exports = packageHandler;
