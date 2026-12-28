@@ -18,8 +18,6 @@ function remoteRequestOperation(next, done, context) {
 
   headers = maskHeaders(headers);
 
-  console.log(host, uri)
-
   const remoteRequest = createRemoteRequest(host, uri, query, method, headers, (error, remoteResponse) => {
     if (error) {
       badGateway(context);

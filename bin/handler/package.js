@@ -16,8 +16,8 @@ const { sequence } = asynchronousUtilities;
 function packageHandler(request, response) {
   const operations = [
           internalServerErrorOperation,
-          packagenameOperation,
           unauthorizedOperation,
+          packagenameOperation,
           remoteRequestOperation,
           remoteResponseOperation,
           okOperation
