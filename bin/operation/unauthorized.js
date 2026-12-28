@@ -17,7 +17,17 @@ function unauthorizedOperation(next, done, context) {
   }
 
   authorise(accessToken, (error, message, username, emailAddress, identityToken) => {
-    debugger
+    if (username == null) {
+      unauthorized(context);
+
+      done();
+
+      return;
+    }
+
+    Object.assign(context, {
+      username
+    });
 
     next();
   });

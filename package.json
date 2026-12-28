@@ -2,7 +2,7 @@
   "dependencies": {
     "@djalbat/xomi": "^3.2.80",
     "lively-cli": "^3.0.3",
-    "necessary": "^17.7.2",
+    "necessary": "^17.7.4",
     "subservience": "^1.2.10"
   },
   "scripts": {}

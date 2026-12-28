@@ -6,6 +6,13 @@ const { BEARER, SINGLE_SPACE } = require("../constants");
 
 const { first, second } = arrayUtilities;
 
+function packageNameFromRequest(request) {
+  const { params } = request,
+        { package: packageName } = params;
+
+  return packageName;
+}
+
 function accessTokenFromRequest(request) {
   let accessToken = null;
 
@@ -27,5 +34,6 @@ function accessTokenFromRequest(request) {
 }
 
 module.exports = {
+  packageNameFromRequest,
   accessTokenFromRequest
 };

@@ -1,30 +1,42 @@
 "use strict";
 
 const okOperation = require("../operation/ok"),
-      unauthorizedOperation = require("../operation/unauthorized");
+      packagenameOperation = require("../operation/packagename"),
+      unauthorizedOperation = require("../operation/unauthorized"),
+      remoteRequestOperation = require("../operation/remoteRequest"),
+      remoteResponseOperation = require("../operation/remoteResponse");
 
 const { executeOperations } = require("../utilities/operations");
 
 function packageHandler(request, response) {
   const operations = [
+          packagenameOperation,
           unauthorizedOperation,
-          okOperation
+          remoteRequestOperation,
+          remoteResponseOperation,
+          // okOperation
         ],
+        remoteResponse = null,
+        packageName = null,
+        username = null,
         context = {
           request,
-          response
+          response,
+          username,
+          packageName,
+          remoteResponse
         };
 
   executeOperations(operations, (ok) => {
-    const { statusCode } = context;
-
-    if (!ok) {
-      debugger
-
-      return;
-    }
-
-    debugger
+    // const { statusCode } = context;
+    //
+    // if (!ok) {
+    //   debugger
+    //
+    //   return;
+    // }
+    //
+    // debugger
   }, context);
 }
 
