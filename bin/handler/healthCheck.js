@@ -8,7 +8,7 @@ const { statusMessageFromStatusCode } = require("../utilities/status");
 
 const { OK_200_STATUS_CODE } = statusCodes;
 
-function healthCheckHandler(request, response, next) {
+function healthCheckHandler(request, response) {
   const statusCode = OK_200_STATUS_CODE,
         statusMessage = statusMessageFromStatusCode(statusCode),
         text = statusMessage; ///

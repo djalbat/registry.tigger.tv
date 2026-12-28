@@ -28,13 +28,13 @@ const statusMap = {
 };
 
 function isOk(context) {
-  const { statusCode } = context,
+  const { statusCode = null } = context,
         ok = (statusCode === OK_200_STATUS_CODE);
 
   return ok;
 }
 function isUnauthorized(context) {
-  const { statusCode } = context,
+  const { statusCode = null } = context,
         authorized = (statusCode === UNAUTHORIZED_401_STATUS_CODE);
 
   return authorized;

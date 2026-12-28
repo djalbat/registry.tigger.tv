@@ -1,20 +1,26 @@
 "use strict";
 
+const { asynchronousUtilities } = require("necessary");
+
 const okOperation = require("../operation/ok"),
       packagenameOperation = require("../operation/packageName"),
       unauthorizedOperation = require("../operation/unauthorized"),
       remoteRequestOperation = require("../operation/remoteRequest"),
-      remoteResponseOperation = require("../operation/remoteResponse");
+      remoteResponseOperation = require("../operation/remoteResponse"),
+      internalServerErrorOperation = require("../operation/internalServerError");
 
-const { executeOperations } = require("../utilities/operations");
+const { statusMessageFromStatusCode } = require("../utilities/status");
+
+const { sequence } = asynchronousUtilities;
 
 function packageHandler(request, response) {
   const operations = [
-          // packagenameOperation,
+          internalServerErrorOperation,
+          packagenameOperation,
           unauthorizedOperation,
           remoteRequestOperation,
           remoteResponseOperation,
-          // okOperation
+          okOperation
         ],
         remoteResponse = null,
         packageName = null,
@@ -27,16 +33,17 @@ function packageHandler(request, response) {
           remoteResponse
         };
 
-  executeOperations(operations, (ok) => {
-    // const { statusCode } = context;
-    //
-    // if (!ok) {
-    //   debugger
-    //
-    //   return;
-    // }
-    //
-    // debugger
+  sequence(operations, () => {
+    const { statusCode } = context;
+
+    if (statusCode === null) {
+      return;
+    }
+
+    const statusMessage = statusMessageFromStatusCode(statusCode),
+          text = statusMessage; ///
+
+    httpResponse.plain(response, text, statusCode);
   }, context);
 }
 

@@ -15,8 +15,8 @@ const app = new App(),
 
 app.use(jsonBodyParser);
 
-app.use(restrictedRouter);
-
 app.use(unrestrictedRouter);
+
+app.use(restrictedRouter);
 
 module.exports = app;
