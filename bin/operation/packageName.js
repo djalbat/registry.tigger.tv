@@ -10,6 +10,8 @@ function packageNameOperation(next, done, context) {
     packageName
   });
 
+  console.log(packageName)
+
   next();
 }
 

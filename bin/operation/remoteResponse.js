@@ -10,6 +10,8 @@ function remoteResponseOperation(next, done, context) {
 
   ({ statusCode } = remoteResponse);
 
+  console.log(statusCode)
+
   setStatus(response, statusCode);
 
   setHeaders(response, headers);

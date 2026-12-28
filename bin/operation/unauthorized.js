@@ -29,6 +29,8 @@ function unauthorizedOperation(next, done, context) {
       username
     });
 
+    console.log(username)
+
     next();
   });
 }
