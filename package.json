@@ -6,7 +6,7 @@
     "inference": "^2.0.150",
     "lively-cli": "^3.0.3",
     "necessary": "^17.7.4",
-    "subservience": "^1.2.10"
+    "subservience": "^1.2.12"
   },
   "scripts": {}
 }

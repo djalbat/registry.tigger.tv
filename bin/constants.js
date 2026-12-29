@@ -1,7 +1,10 @@
 "use strict";
 
-const ERROR = "error",
+const END = "end",
+      DATA = "data",
+      ERROR = "error",
       CLOSE = "close",
+      UTF_8 = "utf-8",
       BEARER = "Bearer",
       NOT_FOUND = "NotFound",
       SINGLE_SPACE = " ",
@@ -14,8 +17,11 @@ const ERROR = "error",
       INDEX_PAGE_TEMPLATE_FILE_NAME = "index.html";
 
 module.exports = {
+  END,
+  DATA,
   ERROR,
   CLOSE,
+  UTF_8,
   BEARER,
   NOT_FOUND,
   SINGLE_SPACE,

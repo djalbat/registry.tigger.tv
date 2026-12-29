@@ -5,7 +5,7 @@ const { headers, statusCodes, asynchronousUtilities, configurationUtilities } = 
 
 const httpResponse = require("../httpResponse");
 
-const { ERROR, CLOSE, NOT_FOUND, DEFAULT_S3_PREFIX, DEFAULT_S3_MAX_KEYS } = require("../constants");
+const { END, DATA, ERROR, CLOSE, UTF_8, NOT_FOUND, EMPTY_STRING, DEFAULT_S3_PREFIX, DEFAULT_S3_MAX_KEYS } = require("../constants");
 
 const { whilst } = asynchronousUtilities,
       { CONTENT_TYPE_HEADER, CONTENT_LENGTH_HEADER } = headers,
@@ -112,6 +112,70 @@ function removeObject(key, callback) {
     });
 }
 
+function readObject(key, callback) {
+  const client = getClient(),
+        bucket = getBucket(),
+        Bucket = bucket,  ///
+        Key = key,  ///
+        command = new GetObjectCommand({
+          Bucket,
+          Key
+        });
+
+  client.send(command)
+    .then((remoteResponse) => {
+      const { Body: stream = null } = remoteResponse;
+
+      if (stream === null) {
+        const error = null,
+              content = EMPTY_STRING;
+
+        callback(error, content);
+
+        return;
+      }
+
+      const { transformToString = null } = stream;
+
+      if (transformToString !== null) {
+        stream.transformToString(UTF_8)
+          .then((string) => {
+            const error = null,
+                  content = string; ///
+
+            callback(error, content);
+          })
+          .catch((error) => {
+            callback(error);
+          });
+
+        return;
+      }
+
+      const chunks = [];
+
+      stream.on(ERROR, (error) => {
+        callback(error);
+      });
+
+      stream.on(DATA, (chunk) => {
+        chunks.push(chunk);
+      });
+
+      stream.on(END, () => {
+        const error = null,
+              content = Buffer.concat(chunks).toString(UTF_8);
+
+        callback(error, content);
+      });
+    })
+    .catch((error) => {
+      const content = null;
+
+      callback(error, content);
+    });
+}
+
 function streamObject(key, response) {
   const client = getClient(),
         bucket = getBucket(),
@@ -190,6 +254,7 @@ module.exports = {
   hasObject,
   addObject,
   removeObject,
+  readObject,
   streamObject,
   listObjects
 };
