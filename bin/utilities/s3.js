@@ -1,13 +1,15 @@
 "use strict";
 
-const { headers, statusCodes, asynchronousUtilities, configurationUtilities } = require("necessary"),
+const { readableUtilities } = require("subservience"),
+      { headers, statusCodes, asynchronousUtilities, configurationUtilities } = require("necessary"),
       { S3Client, GetObjectCommand, PutObjectCommand, HeadObjectCommand, DeleteObjectCommand, ListObjectsV2Command } = require("@aws-sdk/client-s3");
 
 const httpResponse = require("../httpResponse");
 
-const { END, DATA, ERROR, CLOSE, UTF_8, NOT_FOUND, EMPTY_STRING, DEFAULT_S3_PREFIX, DEFAULT_S3_MAX_KEYS } = require("../constants");
+const { ERROR, CLOSE, NOT_FOUND, EMPTY_STRING, DEFAULT_S3_PREFIX, DEFAULT_S3_MAX_KEYS } = require("../constants");
 
 const { whilst } = asynchronousUtilities,
+      { contentFromReadable } = readableUtilities,
       { CONTENT_TYPE_HEADER, CONTENT_LENGTH_HEADER } = headers,
       { OK_200_STATUS_CODE, NOT_FOUND_404_STATUS_CODE } = statusCodes;
 
@@ -135,39 +137,9 @@ function readObject(key, callback) {
         return;
       }
 
-      const { transformToString = null } = stream;
+      const readablel = stream; ///
 
-      if (transformToString !== null) {
-        stream.transformToString(UTF_8)
-          .then((string) => {
-            const content = string; ///
-
-            callback(content);
-          })
-          .catch((error) => {
-            const content = null;
-
-            callback(content);
-          });
-
-        return;
-      }
-
-      const chunks = [];
-
-      stream.on(ERROR, (error) => {
-        const content = null;
-
-        callback(content);
-      });
-
-      stream.on(DATA, (chunk) => {
-        chunks.push(chunk);
-      });
-
-      stream.on(END, () => {
-        const content = Buffer.concat(chunks).toString(UTF_8);
-
+      contentFromReadable(readablel, (content) => {
         callback(content);
       });
     })
