@@ -2,6 +2,7 @@
 
 const ERROR = "error",
       CLOSE = "close",
+      UTF_8 = "utf-8",
       BEARER = "Bearer",
       NOT_FOUND = "NotFound",
       SINGLE_SPACE = " ",
@@ -16,6 +17,7 @@ const ERROR = "error",
 module.exports = {
   ERROR,
   CLOSE,
+  UTF_8,
   BEARER,
   NOT_FOUND,
   SINGLE_SPACE,

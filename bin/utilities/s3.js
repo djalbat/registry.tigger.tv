@@ -6,7 +6,7 @@ const { readableUtilities } = require("subservience"),
 
 const httpResponse = require("../httpResponse");
 
-const { ERROR, CLOSE, NOT_FOUND, EMPTY_STRING, DEFAULT_S3_PREFIX, DEFAULT_S3_MAX_KEYS } = require("../constants");
+const { UTF_8, ERROR, CLOSE, NOT_FOUND, EMPTY_STRING, DEFAULT_S3_PREFIX, DEFAULT_S3_MAX_KEYS } = require("../constants");
 
 const { whilst } = asynchronousUtilities,
       { contentFromReadable } = readableUtilities,
@@ -15,6 +15,19 @@ const { whilst } = asynchronousUtilities,
 
 let client = null,
     bucket = null;
+
+function listObjects(callback) {
+  const objects = [],
+        context = {
+          objects
+        };
+
+  whilst(listObjectsOperation, () => {
+    const { objects } = context;
+
+    callback(objects);
+  }, context);
+}
 
 function hasObject(key, callback) {
   const client = getClient(),
@@ -79,31 +92,7 @@ function addObject(key, body, contentType, callback) {
         putObjectCommand = new PutObjectCommand(input);
 
   client.send(putObjectCommand)
-    .then((response) => {
-      const success = true;
-
-      callback(success);
-    })
-    .catch((error) => {
-      const success = false;
-
-      callback(success);
-    });
-}
-
-function removeObject(key, callback) {
-  const client = getClient(),
-        bucket = getBucket(),
-        Bucket = bucket,  ///
-        Key = key,
-        input = {
-          Bucket,
-          Key
-        },
-        deleteObjectCommand = new DeleteObjectCommand(input);
-
-  client.send(deleteObjectCommand)
-    .then((response) => {
+    .then((result) => {
       const success = true;
 
       callback(success);
@@ -126,8 +115,8 @@ function readObject(key, callback) {
         });
 
   client.send(command)
-    .then((remoteResponse) => {
-      const { Body: stream = null } = remoteResponse;
+    .then((result) => {
+      const { Body: stream = null } = result;
 
       if (stream === null) {
         const content = EMPTY_STRING;
@@ -139,7 +128,9 @@ function readObject(key, callback) {
 
       const readablel = stream; ///
 
-      contentFromReadable(readablel, (content) => {
+      contentFromReadable(readablel, (buffer) => {
+        const content = buffer.toString(UTF_8);
+
         callback(content);
       });
     })
@@ -162,8 +153,8 @@ function streamObject(key, response) {
         getObjectCommand = new GetObjectCommand(input);
 
   client.send(getObjectCommand)
-    .then((remoteResponse) => {
-      const { Body: stream, ContentType: contentType, ContentLength: contentLength } = remoteResponse,
+    .then((result) => {
+      const { Body: stream, ContentType: contentType, ContentLength: contentLength } = result,
             statusCode = OK_200_STATUS_CODE,
             headers = {
               [CONTENT_TYPE_HEADER]: contentType,
@@ -207,32 +198,41 @@ function streamObject(key, response) {
     });
 }
 
-function listObjects(callback) {
-  const objects = [],
-        continuationToken = null,
-        context = {
-          objects,
-          continuationToken
-        };
+function removeObject(key, callback) {
+  const client = getClient(),
+        bucket = getBucket(),
+        Bucket = bucket,  ///
+        Key = key,
+        input = {
+          Bucket,
+          Key
+        },
+        deleteObjectCommand = new DeleteObjectCommand(input);
 
-  whilst(listObjectsOperation, () => {
-    const { objects } = context;
+  client.send(deleteObjectCommand)
+    .then((result) => {
+      const success = true;
 
-    callback(objects);
-  }, context);
+      callback(success);
+    })
+    .catch((error) => {
+      const success = false;
+
+      callback(success);
+    });
 }
 
 module.exports = {
+  listObjects,
   hasObject,
   addObject,
-  removeObject,
   readObject,
   streamObject,
-  listObjects
+  removeObject
 };
 
 function listObjectsOperation(next, done, context) {
-  const { continuationToken } = context,
+  const { continuationToken = null } = context,
         bucket = getBucket(),
         Bucket = bucket,  ///
         Prefix = DEFAULT_S3_PREFIX,
@@ -249,14 +249,16 @@ function listObjectsOperation(next, done, context) {
     object.assign(input, {
       ContinuationToken
     });
+
+    delete context.continuationToken;
   }
 
   const client = getClient(),
         listObjectsCommand = new ListObjectsV2Command(input);
 
   client.send(listObjectsCommand)
-    .then((response) => {
-      const { Contents = null } = response;
+    .then((result) => {
+      const { Contents = null } = result;
 
       if (Contents !== null) {
         const { objects } = context;
@@ -278,7 +280,7 @@ function listObjectsOperation(next, done, context) {
         });
       }
 
-      const { IsTruncated } = response;
+      const { IsTruncated } = result;
 
       if (!IsTruncated) {
         done();
@@ -286,7 +288,7 @@ function listObjectsOperation(next, done, context) {
         return;
       }
 
-      const { NextContinuationToken } = response,
+      const { NextContinuationToken } = result,
             continuationToken = NextContinuationToken;  ///
 
       Object.assign(context, {
@@ -296,10 +298,6 @@ function listObjectsOperation(next, done, context) {
       next();
     })
     .catch((error) => {
-      Object.assign(context, {
-        error
-      });
-
       done();
     });
 }
