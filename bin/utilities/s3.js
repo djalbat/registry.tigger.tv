@@ -26,20 +26,17 @@ function hasObject(key, callback) {
 
   client.send(command)
     .then(() => {
-      const error = null,
-            object = true;
+      const object = true;
 
-      callback(error, object);
+      callback(object);
     })
     .catch((error) => {
       const { name } = error;
 
       if (name === NOT_FOUND) {
-        error = null;
-
         const object = false;
 
-        callback(error, object);
+        callback(object);
 
         return;
       }
@@ -50,17 +47,17 @@ function hasObject(key, callback) {
         const { httpStatusCode } = metadata;
 
         if (httpStatusCode == NOT_FOUND_404_STATUS_CODE) {
-          error = null;
-
           const object = false;
 
-          callback(error, object);
+          callback(object);
 
           return;
         }
       }
 
-      callback(error);
+      const object = null;
+
+      callback(object);
     });
 }
 
@@ -81,12 +78,14 @@ function addObject(key, body, contentType, callback) {
 
   client.send(putObjectCommand)
     .then((response) => {
-      const error = null;
+      const success = true;
 
-      callback(error);
+      callback(success);
     })
     .catch((error) => {
-      callback(error);
+      const success = false;
+
+      callback(success);
     });
 }
 
@@ -103,12 +102,14 @@ function removeObject(key, callback) {
 
   client.send(deleteObjectCommand)
     .then((response) => {
-      const error = null;
+      const success = true;
 
-      callback(error);
+      callback(success);
     })
     .catch((error) => {
-      callback(error);
+      const success = false;
+
+      callback(success);
     });
 }
 
@@ -127,10 +128,9 @@ function readObject(key, callback) {
       const { Body: stream = null } = remoteResponse;
 
       if (stream === null) {
-        const error = null,
-              content = EMPTY_STRING;
+        const content = EMPTY_STRING;
 
-        callback(error, content);
+        callback(content);
 
         return;
       }
@@ -140,13 +140,14 @@ function readObject(key, callback) {
       if (transformToString !== null) {
         stream.transformToString(UTF_8)
           .then((string) => {
-            const error = null,
-                  content = string; ///
+            const content = string; ///
 
-            callback(error, content);
+            callback(content);
           })
           .catch((error) => {
-            callback(error);
+            const content = null;
+
+            callback(content);
           });
 
         return;
@@ -155,7 +156,9 @@ function readObject(key, callback) {
       const chunks = [];
 
       stream.on(ERROR, (error) => {
-        callback(error);
+        const content = null;
+
+        callback(content);
       });
 
       stream.on(DATA, (chunk) => {
@@ -163,16 +166,15 @@ function readObject(key, callback) {
       });
 
       stream.on(END, () => {
-        const error = null,
-              content = Buffer.concat(chunks).toString(UTF_8);
+        const content = Buffer.concat(chunks).toString(UTF_8);
 
-        callback(error, content);
+        callback(content);
       });
     })
     .catch((error) => {
       const content = null;
 
-      callback(error, content);
+      callback(content);
     });
 }
 
@@ -234,19 +236,17 @@ function streamObject(key, response) {
 }
 
 function listObjects(callback) {
-  const error = null,
-        objects = [],
+  const objects = [],
         continuationToken = null,
         context = {
-          error,
           objects,
           continuationToken
         };
 
   whilst(listObjectsOperation, () => {
-    const { error, objects } = context;
+    const { objects } = context;
 
-    callback(error, objects);
+    callback(objects);
   }, context);
 }
 
