@@ -4,8 +4,7 @@ const { statusCodes } = require("necessary");
 
 const httpResponse = require("../httpResponse");
 
-const { listObjects } = require("../utilities/s3"),
-      { statusMessageFromStatusCode } = require("../utilities/status");
+const { statusMessageFromStatusCode } = require("../utilities/status");
 
 const { OK_200_STATUS_CODE } = statusCodes;
 
@@ -14,12 +13,7 @@ function healthCheckHandler(request, response) {
         statusMessage = statusMessageFromStatusCode(statusCode),
         text = statusMessage; ///
 
-  listObjects((error, objects) => {
-    const objectsString = JSON.stringify(objects),
-          text = objectsString; ///
-
-    httpResponse.plain(response, text, statusCode);
-  });
+  httpResponse.plain(response, text, statusCode);
 }
 
 module.exports = healthCheckHandler;
