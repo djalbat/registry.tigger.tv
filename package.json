@@ -8,5 +8,6 @@
     "necessary": "^17.7.4",
     "subservience": "^1.2.14"
   },
-  "scripts": {}
+  "scripts": {},
+  "version": "0.0.1"
 }

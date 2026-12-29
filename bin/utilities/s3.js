@@ -76,12 +76,12 @@ function hasObject(key, callback) {
     });
 }
 
-function addObject(key, body, contentType, callback) {
+function addObject(key, vlaue, contentType, callback) {
   const client = getClient(),
         bucket = getBucket(),
         Bucket = bucket,  ///
         Key = key,
-        Body = body,
+        Body = vlaue,
         ContentType = contentType,
         input = {
           Bucket,
@@ -119,25 +119,25 @@ function readObject(key, callback) {
       const { Body: stream = null } = result;
 
       if (stream === null) {
-        const content = EMPTY_STRING;
+        const value = EMPTY_STRING;
 
-        callback(content);
+        callback(value);
 
         return;
       }
 
       const readablel = stream; ///
 
-      contentFromReadable(readablel, (buffer) => {
-        const content = buffer.toString(UTF_8);
+      contentFromReadable(readablel, (content) => {
+        const value = buffer.toString(UTF_8);
 
-        callback(content);
+        callback(value);
       });
     })
     .catch((error) => {
-      const content = null;
+      const value = null;
 
-      callback(content);
+      callback(value);
     });
 }
 
