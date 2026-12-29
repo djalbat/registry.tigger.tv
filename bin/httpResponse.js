@@ -3,19 +3,8 @@
 const { headers, statusCodes, contentTypes } = require("necessary");
 
 const { LOCATION_HEADER, CONTENT_TYPE_HEADER } = headers,
-      { NO_CONTENT_204_STATUS_CODE, FOUND_302_STATUS_CODE } = statusCodes,
-      { TEXT_HTML_CONTENT_TYPE, TEXT_PLAIN_CONTENT_TYPE, APPLICATION_JSON_CONTENT_TYPE } = contentTypes;
-
-function html(response, html, statusCode) {
-  const headers = {
-          [CONTENT_TYPE_HEADER]: TEXT_HTML_CONTENT_TYPE
-        },
-        content = html;  ///
-
-  response.writeHead(statusCode, headers);
-
-  response.end(content);
-}
+      { TEXT_PLAIN_CONTENT_TYPE, APPLICATION_JSON_CONTENT_TYPE } = contentTypes,
+      { NO_CONTENT_204_STATUS_CODE, FOUND_302_STATUS_CODE, INTERNAL_SERVER_ERROR_500_STATUS_CODE } = statusCodes;
 
 function json(response, json, statusCode) {
   const jsonString = JSON.stringify(json),
@@ -62,6 +51,15 @@ function notFound(response) {
 
 function noContent(response) {
   const statusCode = NO_CONTENT_204_STATUS_CODE,
+    headers = {};
+
+  response.writeHead(statusCode, headers);
+
+  response.end();
+}
+
+function internalServerError(response, error) {
+  const statusCode = INTERNAL_SERVER_ERROR_500_STATUS_CODE,
         headers = {};
 
   response.writeHead(statusCode, headers);
@@ -70,10 +68,10 @@ function noContent(response) {
 }
 
 module.exports = {
-  html,
   json,
   plain,
   notFound,
   redirect,
-  noContent
+  noContent,
+  internalServerError
 };

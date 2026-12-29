@@ -1,14 +1,173 @@
 "use strict";
 
-const { S3Client, ListObjectsV2Command } = require("@aws-sdk/client-s3"),
-      { asynchronousUtilities, configurationUtilities } = require("necessary");
+const { headers, statusCodes, asynchronousUtilities, configurationUtilities } = require("necessary"),
+      { S3Client, GetObjectCommand, PutObjectCommand, HeadObjectCommand, DeleteObjectCommand, ListObjectsV2Command } = require("@aws-sdk/client-s3");
 
-const { DEFAULT_S3_PREFIX, DEFAULT_S3_MAX_KEYS } = require("../constants");
+const httpResponse = require("../httpResponse");
 
-const { whilst } = asynchronousUtilities;
+const { ERROR, CLOSE, NOT_FOUND, DEFAULT_S3_PREFIX, DEFAULT_S3_MAX_KEYS } = require("../constants");
+
+const { whilst } = asynchronousUtilities,
+      { CONTENT_TYPE_HEADER, CONTENT_LENGTH_HEADER } = headers,
+      { OK_200_STATUS_CODE, NOT_FOUND_404_STATUS_CODE } = statusCodes;
 
 let client = null,
     bucket = null;
+
+function hasObject(key, callback) {
+  const client = getClient(),
+        bucket = getBucket(),
+        Bucket = bucket,  ///
+        Key = key,
+        command = new HeadObjectCommand({
+          Bucket,
+          Key
+        });
+
+  client.send(command)
+    .then(() => {
+      const error = null,
+            object = true;
+
+      callback(error, object);
+    })
+    .catch((error) => {
+      const { name } = error;
+
+      if (name === NOT_FOUND) {
+        error = null;
+
+        const object = false;
+
+        callback(error, object);
+
+        return;
+      }
+
+      const { $metadata: metadata = null } = error;
+
+      if (metadata !== null) {
+        const { httpStatusCode } = metadata;
+
+        if (httpStatusCode == NOT_FOUND_404_STATUS_CODE) {
+          error = null;
+
+          const object = false;
+
+          callback(error, object);
+
+          return;
+        }
+      }
+
+      callback(error);
+    });
+}
+
+function addObject(key, body, contentType, callback) {
+  const client = getClient(),
+        bucket = getBucket(),
+        Bucket = bucket,  ///
+        Key = key,
+        Body = body,
+        ContentType = contentType,
+        input = {
+          Bucket,
+          Key,
+          Body,
+          ContentType
+        },
+        putObjectCommand = new PutObjectCommand(input);
+
+  client.send(putObjectCommand)
+    .then((response) => {
+      const error = null;
+
+      callback(error);
+    })
+    .catch((error) => {
+      callback(error);
+    });
+}
+
+function removeObject(key, callback) {
+  const client = getClient(),
+        bucket = getBucket(),
+        Bucket = bucket,  ///
+        Key = key,
+        input = {
+          Bucket,
+          Key
+        },
+        deleteObjectCommand = new DeleteObjectCommand(input);
+
+  client.send(deleteObjectCommand)
+    .then((response) => {
+      const error = null;
+
+      callback(error);
+    })
+    .catch((error) => {
+      callback(error);
+    });
+}
+
+function streamObject(key, response) {
+  const client = getClient(),
+        bucket = getBucket(),
+        Bucket = bucket,  ///
+        Key = key,  ///
+        input = {
+          Bucket,
+          Key
+        },
+        getObjectCommand = new GetObjectCommand(input);
+
+  client.send(getObjectCommand)
+    .then((remoteResponse) => {
+      const { Body: stream, ContentType: contentType, ContentLength: contentLength } = remoteResponse,
+            statusCode = OK_200_STATUS_CODE,
+            headers = {
+              [CONTENT_TYPE_HEADER]: contentType,
+              [CONTENT_LENGTH_HEADER]: contentLength
+            };
+
+      response.writeHead(statusCode, headers);
+
+      stream.on(ERROR, () => {
+        response.destroy();
+      });
+
+      stream.on(CLOSE, () => {
+        response.destroy();
+      });
+
+      stream.pipe(response);
+    })
+    .catch((error) => {
+      const { name } = error;
+
+      if (name === NOT_FOUND) {
+        httpResponse.notFound(response);
+
+        return;
+      }
+
+      const { $metadata: metadata = null } = error;
+
+      if (metadata !== null) {
+        const { httpStatusCode } = metadata;
+
+        if (httpStatusCode == NOT_FOUND_404_STATUS_CODE) {
+          httpResponse.notFound(response);
+
+          return;
+        }
+      }
+
+      httpResponse.internalServerError(response, error);
+    });
+}
 
 function listObjects(callback) {
   const error = null,
@@ -28,6 +187,10 @@ function listObjects(callback) {
 }
 
 module.exports = {
+  hasObject,
+  addObject,
+  removeObject,
+  streamObject,
   listObjects
 };
 

@@ -1,6 +1,9 @@
 "use strict";
 
-const BEARER = "Bearer",
+const ERROR = "error",
+      CLOSE = "close",
+      BEARER = "Bearer",
+      NOT_FOUND = "NotFound",
       SINGLE_SPACE = " ",
       DEFAULT_S3_PREFIX = "",
       ACCESS_TOKEN_DELAY = 60000,
@@ -11,7 +14,10 @@ const BEARER = "Bearer",
       INDEX_PAGE_TEMPLATE_FILE_NAME = "index.html";
 
 module.exports = {
+  ERROR,
+  CLOSE,
   BEARER,
+  NOT_FOUND,
   SINGLE_SPACE,
   DEFAULT_S3_PREFIX,
   ACCESS_TOKEN_DELAY,

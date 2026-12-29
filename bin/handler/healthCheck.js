@@ -15,10 +15,11 @@ function healthCheckHandler(request, response) {
         text = statusMessage; ///
 
   listObjects((error, objects) => {
-    debugger
-  });
+    const objectsString = JSON.stringify(objects),
+          text = objectsString; ///
 
-  httpResponse.plain(response, text, statusCode);
+    httpResponse.plain(response, text, statusCode);
+  });
 }
 
 module.exports = healthCheckHandler;
