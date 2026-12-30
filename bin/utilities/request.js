@@ -13,6 +13,13 @@ function packageNameFromRequest(request) {
   return packageName;
 }
 
+function tarballNameFromRequest(request) {
+  const { params } = request,
+        { tarball: tarballName } = params;
+
+  return tarballName;
+}
+
 function accessTokenFromRequest(request) {
   let accessToken = null;
 
@@ -35,5 +42,6 @@ function accessTokenFromRequest(request) {
 
 module.exports = {
   packageNameFromRequest,
+  tarballNameFromRequest,
   accessTokenFromRequest
 };

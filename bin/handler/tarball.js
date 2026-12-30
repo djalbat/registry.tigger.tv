@@ -2,35 +2,23 @@
 
 const { asynchronousUtilities } = require("necessary");
 
-const okOperation = require("../operation/ok"),
-      packagenameOperation = require("../operation/packageName"),
+const redirectOperation = require("../operation/redirect"),
       unauthorizedOperation = require("../operation/unauthorized"),
-      remoteRequestOperation = require("../operation/remoteRequest"),
-      remoteResponseOperation = require("../operation/remoteResponse"),
       internalServerErrorOperation = require("../operation/internalServerError");
 
 const { statusMessageFromStatusCode } = require("../utilities/status");
 
 const { sequence } = asynchronousUtilities;
 
-function packageHandler(request, response) {
+function tarballHandler(request, response) {
   const operations = [
           internalServerErrorOperation,
           unauthorizedOperation,
-          packagenameOperation,
-          remoteRequestOperation,
-          remoteResponseOperation,
-          okOperation
+          redirectOperation
         ],
-        remoteResponse = null,
-        packageName = null,
-        username = null,
         context = {
           request,
-          response,
-          username,
-          packageName,
-          remoteResponse
+          response
         };
 
   sequence(operations, () => {
@@ -47,4 +35,4 @@ function packageHandler(request, response) {
   }, context);
 }
 
-module.exports = packageHandler;
+module.exports = tarballHandler;

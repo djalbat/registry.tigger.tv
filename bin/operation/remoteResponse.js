@@ -1,18 +1,15 @@
 "use strict";
 
-const { setStatus, setHeaders } = require("../utilities/response");
+const { forwardStatus, forwardHeaders } = require("../utilities/response");
 
 function remoteResponseOperation(next, done, context) {
   let statusCode;
 
-  const { response, remoteResponse } = context,
-        { headers } = remoteResponse;
+  const { response, remoteResponse } = context;
 
-  ({ statusCode } = remoteResponse);
+  forwardStatus(response, remoteResponse);
 
-  setStatus(response, statusCode);
-
-  setHeaders(response, headers);
+  forwardHeaders(response, remoteResponse);
 
   remoteResponse.pipe(response);
 

@@ -4,17 +4,17 @@ const { headers } = require("necessary");
 
 const { TRANSFER_ENCODING_HEADER } = headers;
 
-function setStatus(response, statusCode) {
+function forwardStatus(response, remoteResponse) {
+  const { statusCode } = remoteResponse;
+
   Object.assign(response, {
     statusCode
   });
 }
 
-function setHeader(response, name, value) {
-  response.setHeader(name, value);
-}
+function forwardHeaders(response, remoteResponse) {
+  const { headers } = remoteResponse;
 
-function setHeaders(response, headers) {
   for (const name in headers) {
     const lowerCaseName = name.toLowerCase(),
           lowerCaseTransferEncodingHeader = TRANSFER_ENCODING_HEADER.toLowerCase();
@@ -22,13 +22,12 @@ function setHeaders(response, headers) {
     if (lowerCaseName !== lowerCaseTransferEncodingHeader) {
       const value = headers[name];
 
-      setHeader(response, name, value);  ///
+      response.setHeader(name, value);
     }
   }
 }
 
 module.exports = {
-  setStatus,
-  setHeader,
-  setHeaders
+  forwardStatus,
+  forwardHeaders
 };
