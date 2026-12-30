@@ -2,15 +2,18 @@
 
 const { Router } = require("subservience");
 
-const tarballHandler = require("../handler/tarball"),
+const publishHandler = require("../handler/publish"),
+      tarballHandler = require("../handler/tarball"),
       packumentHandler = require("../handler/packument");
 
-const { TARBALL_PATH, PACKUMENT_PATH, SCOPED_TARBALL_PATH, SCOPED_PACKUMENT_PATH } = require("../paths");
+const { PACKAGE_PATH, TARBALL_PATH, SCOPED_PACKAGE_PATH, SCOPED_TARBALL_PATH } = require("../paths");
 
 const restrictedRouter = new Router();
 
+restrictedRouter.get([PACKAGE_PATH, SCOPED_PACKAGE_PATH], packumentHandler);
+
 restrictedRouter.get([TARBALL_PATH, SCOPED_TARBALL_PATH], tarballHandler);
 
-restrictedRouter.get([PACKUMENT_PATH, SCOPED_PACKUMENT_PATH], packumentHandler);
+restrictedRouter.put([PACKAGE_PATH, SCOPED_PACKAGE_PATH], publishHandler);
 
 module.exports = restrictedRouter;

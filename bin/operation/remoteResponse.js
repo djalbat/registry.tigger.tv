@@ -3,8 +3,6 @@
 const { forwardStatus, forwardHeaders } = require("../utilities/response");
 
 function remoteResponseOperation(next, done, context) {
-  let statusCode;
-
   const { response, remoteResponse } = context;
 
   forwardStatus(response, remoteResponse);
@@ -13,7 +11,7 @@ function remoteResponseOperation(next, done, context) {
 
   remoteResponse.pipe(response);
 
-  statusCode = null;
+  const statusCode = null;
 
   Object.assign(context, {
     statusCode

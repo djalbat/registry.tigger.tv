@@ -3,10 +3,10 @@
 const { asynchronousUtilities } = require("necessary");
 
 const okOperation = require("../operation/ok"),
-      packagenameOperation = require("../operation/packageName"),
       unauthorizedOperation = require("../operation/unauthorized"),
       remoteRequestOperation = require("../operation/remoteRequest"),
       remoteResponseOperation = require("../operation/remoteResponse"),
+      readParametersOperation = require("../operation/readParameters"),
       internalServerErrorOperation = require("../operation/internalServerError");
 
 const { statusMessageFromStatusCode } = require("../utilities/status");
@@ -17,20 +17,24 @@ function packumentHandler(request, response) {
   const operations = [
           internalServerErrorOperation,
           unauthorizedOperation,
-          packagenameOperation,
+          readParametersOperation,
           remoteRequestOperation,
           remoteResponseOperation,
           okOperation
         ],
-        remoteResponse = null,
+        name = null,
+        scope = null,
         packageName = null,
+        remoteResponse = null,
         username = null,
         context = {
           request,
           response,
-          username,
+          name,
+          scope,
           packageName,
-          remoteResponse
+          remoteResponse,
+          username
         };
 
   sequence(operations, () => {

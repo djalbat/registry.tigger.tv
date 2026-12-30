@@ -2,7 +2,7 @@
 
 const { readableUtilities } = require("subservience"),
       { headers, statusCodes, asynchronousUtilities, configurationUtilities } = require("necessary"),
-      { S3Client, GetObjectCommand, PutObjectCommand, HeadObjectCommand, DeleteObjectCommand, ListObjectsV2Command } = require("@aws-sdk/client-s3");
+      { S3Client, GetObjectCommand, PutObjectCommand, DeleteObjectCommand, ListObjectsV2Command } = require("@aws-sdk/client-s3");
 
 const httpResponse = require("../httpResponse");
 
@@ -27,81 +27,6 @@ function listObjects(callback) {
 
     callback(objects);
   }, context);
-}
-
-function hasObject(key, callback) {
-  const client = getClient(),
-        bucket = getBucket(),
-        Bucket = bucket,  ///
-        Key = key,
-        command = new HeadObjectCommand({
-          Bucket,
-          Key
-        });
-
-  client.send(command)
-    .then(() => {
-      const object = true;
-
-      callback(object);
-    })
-    .catch((error) => {
-      const { name } = error;
-
-      if (name === NOT_FOUND) {
-        const object = false;
-
-        callback(object);
-
-        return;
-      }
-
-      const { $metadata: metadata = null } = error;
-
-      if (metadata !== null) {
-        const { httpStatusCode } = metadata;
-
-        if (httpStatusCode == NOT_FOUND_404_STATUS_CODE) {
-          const object = false;
-
-          callback(object);
-
-          return;
-        }
-      }
-
-      const object = null;
-
-      callback(object);
-    });
-}
-
-function addObject(key, vlaue, contentType, callback) {
-  const client = getClient(),
-        bucket = getBucket(),
-        Bucket = bucket,  ///
-        Key = key,
-        Body = vlaue,
-        ContentType = contentType,
-        input = {
-          Bucket,
-          Key,
-          Body,
-          ContentType
-        },
-        putObjectCommand = new PutObjectCommand(input);
-
-  client.send(putObjectCommand)
-    .then((result) => {
-      const success = true;
-
-      callback(success);
-    })
-    .catch((error) => {
-      const success = false;
-
-      callback(success);
-    });
 }
 
 function readObject(key, callback) {
@@ -129,7 +54,7 @@ function readObject(key, callback) {
       const readablel = stream; ///
 
       contentFromReadable(readablel, (content) => {
-        const value = buffer.toString(UTF_8);
+        const value = content.toString(UTF_8);
 
         callback(value);
       });
@@ -138,6 +63,34 @@ function readObject(key, callback) {
       const value = null;
 
       callback(value);
+    });
+}
+
+function writeObject(key, vlaue, contentType, callback) {
+  const client = getClient(),
+        bucket = getBucket(),
+        Bucket = bucket,  ///
+        Key = key,
+        Body = vlaue,
+        ContentType = contentType,
+        input = {
+          Bucket,
+          Key,
+          Body,
+          ContentType
+        },
+        putObjectCommand = new PutObjectCommand(input);
+
+  client.send(putObjectCommand)
+    .then((result) => {
+      const success = true;
+
+      callback(success);
+    })
+    .catch((error) => {
+      const success = false;
+
+      callback(success);
     });
 }
 
@@ -224,9 +177,8 @@ function removeObject(key, callback) {
 
 module.exports = {
   listObjects,
-  hasObject,
-  addObject,
   readObject,
+  writeObject,
   streamObject,
   removeObject
 };

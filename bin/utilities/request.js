@@ -6,9 +6,26 @@ const { BEARER, SINGLE_SPACE } = require("../constants");
 
 const { first, second } = arrayUtilities;
 
+function nameFromRequest(request) {
+  const { params } = request,
+    { package: name } = params;
+
+  return name;
+}
+
+function scopeFromRequest(request) {
+  const { params } = request,
+        { scope = null } = params;
+
+  return scope;
+}
+
 function packageNameFromRequest(request) {
   const { params } = request,
-        { package: packageName } = params;
+        { package: name, scope = null } = params,
+        packageName = (scope !== null) ?
+                        `@${scope}/${name}` :
+                          name; ///
 
   return packageName;
 }
@@ -41,6 +58,8 @@ function accessTokenFromRequest(request) {
 }
 
 module.exports = {
+  nameFromRequest,
+  scopeFromRequest,
   packageNameFromRequest,
   tarballNameFromRequest,
   accessTokenFromRequest
