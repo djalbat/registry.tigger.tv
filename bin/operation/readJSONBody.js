@@ -2,7 +2,7 @@
 
 const { getVersionNumber, getAttachment, getManifest, getDistTags } = require("../utilities/publish");
 
-function readJSONOperation(next, done, context) {
+function readJSONBodyOperation(next, done, context) {
   const { request } = context,
         { json } = request,
         versionNumber = getVersionNumber(json),
@@ -20,4 +20,4 @@ function readJSONOperation(next, done, context) {
   next();
 }
 
-module.exports = readJSONOperation;
+module.exports = readJSONBodyOperation;

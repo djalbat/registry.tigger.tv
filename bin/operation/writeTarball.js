@@ -3,13 +3,15 @@
 const { contentTypes } = require("necessary");
 
 const { BASE64 } = require("necessary"),
-      { writeObject } = require("../utilities/s3");
+      { writeObject } = require("../utilities/s3"),
+      { getTarballKey } = require("../utilities/key");
 
 const { APPLICATION_OCTET_STREAM_CONTENT_TYPE } = contentTypes;
 
 function writeTarballOperation(next, done, context) {
-  const { name, packageName, attachment, versionNumber } = context,
-        key = `${packageName}/-/${name}-${versionNumber}.tgz`,
+  const { attachment } = context,
+        tarballKey = getTarballKey(context),
+        key = tarballKey, ///
         value = Buffer.from(attachment, BASE64),
         contentType = APPLICATION_OCTET_STREAM_CONTENT_TYPE; ///
 

@@ -2,14 +2,15 @@
 
 const { contentTypes } = require("necessary");
 
-const { DIST_TAGS } = require("../constants"),
+const { getDistTagsKey } = require("../utilities/key"),
       { readObject, writeObject } = require("../utilities/s3");
 
 const { APPLICATION_JSON_CONTENT_TYPE } = contentTypes;
 
 function mergeDistTagsOperation(next, done, context) {
-  const { packageName, distTags } = context,
-        key = `${packageName}/${DIST_TAGS}.json`;
+  const { distTags } = context,
+        distTagsKey = getDistTagsKey(context),
+        key = distTagsKey;  ///
 
   readObject(key, (value) => {
     let json;
