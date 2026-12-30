@@ -14,7 +14,7 @@ function getPackument(context, callback) {
           readObjectsOperation,
           packumentOperation
         ],
-        values = [],
+        values = null,
         objects = null,
         packument = null;
 
@@ -73,7 +73,12 @@ function readObjectsOperation(next, done, context) {
       const { key } = object;
 
       return key;
-    });
+    }),
+        values = [];
+
+  Object.assign(context, {
+    values
+  });
 
   forEach(keys, readObjectOperation, () => {
     const { values } = context;
