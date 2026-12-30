@@ -16,11 +16,11 @@ function set(accessToken, username) {
   const delay = ACCESS_TOKEN_DELAY;
 
   setTimeout(() => {
-    remove(accessToken);
+    invalidate(accessToken);
   }, delay);
 }
 
-function remove(accessToken) {
+function invalidate(accessToken) {
   const username = get(accessToken);
 
   if (username === null) {
@@ -33,5 +33,5 @@ function remove(accessToken) {
 module.exports = {
   get,
   set,
-  remove
+  invalidate
 };

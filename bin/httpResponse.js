@@ -6,7 +6,7 @@ const { LOCATION_HEADER, CONTENT_TYPE_HEADER } = headers,
       { TEXT_PLAIN_CONTENT_TYPE, APPLICATION_JSON_CONTENT_TYPE } = contentTypes,
       { NO_CONTENT_204_STATUS_CODE, FOUND_302_STATUS_CODE, INTERNAL_SERVER_ERROR_500_STATUS_CODE } = statusCodes;
 
-function json(response, json, statusCode) {
+function json(response, json, statusCode = OK_200_STATUS_CODE) {
   const jsonString = JSON.stringify(json),
         headers = {
           [CONTENT_TYPE_HEADER]: APPLICATION_JSON_CONTENT_TYPE

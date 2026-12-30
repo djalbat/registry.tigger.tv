@@ -6,7 +6,7 @@ const { readableUtilities } = require("subservience"),
 
 const httpResponse = require("../httpResponse");
 
-const { UTF_8, ERROR, CLOSE, NOT_FOUND, EMPTY_STRING, DEFAULT_S3_PREFIX, DEFAULT_S3_MAX_KEYS } = require("../constants");
+const { UTF_8, ERROR, CLOSE, NOT_FOUND } = require("../constants");
 
 const { whilst } = asynchronousUtilities,
       { contentFromReadable } = readableUtilities,
@@ -16,10 +16,12 @@ const { whilst } = asynchronousUtilities,
 let client = null,
     bucket = null;
 
-function listObjects(callback) {
+function listObjects(prefix, maximumKeys, callback) {
   const objects = [],
         context = {
-          objects
+          prefix,
+          objects,
+          maximumKeys
         };
 
   whilst(listObjectsOperation, () => {
@@ -29,11 +31,11 @@ function listObjects(callback) {
   }, context);
 }
 
-function readObject(key, callback) {
+function readObject(prefix, key, callback) {
   const client = getClient(),
         bucket = getBucket(),
         Bucket = bucket,  ///
-        Key = key,  ///
+        Key = `${prefix}${key}`,
         command = new GetObjectCommand({
           Bucket,
           Key
@@ -44,7 +46,7 @@ function readObject(key, callback) {
       const { Body: stream = null } = result;
 
       if (stream === null) {
-        const value = EMPTY_STRING;
+        const value = null;
 
         callback(value);
 
@@ -66,11 +68,11 @@ function readObject(key, callback) {
     });
 }
 
-function writeObject(key, vlaue, contentType, callback) {
+function writeObject(prefix, key, vlaue, contentType, callback) {
   const client = getClient(),
         bucket = getBucket(),
         Bucket = bucket,  ///
-        Key = key,
+        Key = `${prefix}${key}`,
         Body = vlaue,
         ContentType = contentType,
         input = {
@@ -94,11 +96,11 @@ function writeObject(key, vlaue, contentType, callback) {
     });
 }
 
-function streamObject(key, response) {
+function streamObject(prefix, key, response) {
   const client = getClient(),
         bucket = getBucket(),
         Bucket = bucket,  ///
-        Key = key,  ///
+        Key = `${prefix}${key}`,
         input = {
           Bucket,
           Key
@@ -151,11 +153,11 @@ function streamObject(key, response) {
     });
 }
 
-function removeObject(key, callback) {
+function removeObject(prefix, key, callback) {
   const client = getClient(),
         bucket = getBucket(),
         Bucket = bucket,  ///
-        Key = key,
+        Key = `${prefix}${key}`,
         input = {
           Bucket,
           Key
@@ -184,11 +186,11 @@ module.exports = {
 };
 
 function listObjectsOperation(next, done, context) {
-  const { continuationToken = null } = context,
+  const { prefix, maximumKeys, continuationToken = null } = context,
         bucket = getBucket(),
         Bucket = bucket,  ///
-        Prefix = DEFAULT_S3_PREFIX,
-        MaxKeys = DEFAULT_S3_MAX_KEYS,
+        Prefix = prefix,  ///
+        MaxKeys = maximumKeys,  ///
         input = {
           Bucket,
           Prefix,
@@ -198,7 +200,7 @@ function listObjectsOperation(next, done, context) {
   if (continuationToken !== null) {
     const ContinuationToken = continuationToken; ///
 
-    object.assign(input, {
+    Object.assign(input, {
       ContinuationToken
     });
 
@@ -210,11 +212,13 @@ function listObjectsOperation(next, done, context) {
 
   client.send(listObjectsCommand)
     .then((result) => {
+      let objects;
+
       const { Contents = null } = result;
 
-      if (Contents !== null) {
-        const { objects } = context;
+      ({ objects } = context);
 
+      if (Contents !== null) {
         Contents.forEach((Content) => {
           const { Key, Size, LastModified, ETag } = Content,
                 key = Key,  ///
@@ -230,6 +234,23 @@ function listObjectsOperation(next, done, context) {
 
           objects.push(object);
         });
+      }
+
+      const objectsLength = objects.length;
+
+      if (objectsLength > maximumKeys) {
+        const start = 0,
+              end = maximumKeys;  ///
+
+        objects = objects.slice(start, end);
+
+        Object.assign(context, {
+          objects
+        });
+
+        done();
+
+        return;
       }
 
       const { IsTruncated } = result;

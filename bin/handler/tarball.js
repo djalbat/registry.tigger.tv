@@ -16,9 +16,11 @@ function tarballHandler(request, response) {
           unauthorizedOperation,
           redirectOperation
         ],
+        statusCode = null,
         context = {
           request,
-          response
+          response,
+          statusCode
         };
 
   sequence(operations, () => {
