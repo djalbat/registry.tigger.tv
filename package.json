@@ -5,7 +5,7 @@
     "easy": "^25.1.6",
     "inference": "^2.0.150",
     "lively-cli": "^3.0.3",
-    "necessary": "^17.7.4",
+    "necessary": "^17.7.5",
     "subservience": "^1.2.15"
   },
   "scripts": {},
