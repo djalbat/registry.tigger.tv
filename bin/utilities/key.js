@@ -10,8 +10,8 @@ function getManifestKey(context) {
 }
 
 function getTarballKey(context) {
-  const { name, versionNumber } = context,
-        tarballKey = `-/${name}-${versionNumber}.tgz`;
+  const { packageName, versionNumber } = context,
+        tarballKey = `-/${packageName}-${versionNumber}.tgz`;
 
   return tarballKey;
 }
