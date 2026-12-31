@@ -16,23 +16,23 @@ function tarballOperation(next, done, context) {
       return;
     }
 
-    if (!success) {
-      next();
+    if (success) {
+      const { response } = context;
+
+      streamObject(prefix, key, response);
+
+      const statusCode = null;
+
+      Object.assign(context, {
+        statusCode
+      });
+
+      done();
 
       return;
     }
 
-    const { response } = context;
-
-    streamObject(prefix, key, response);
-
-    const statusCode = null;
-
-    Object.assign(context, {
-      statusCode
-    });
-
-    done();
+    next();
   });
 }
 

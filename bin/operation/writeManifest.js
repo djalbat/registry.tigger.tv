@@ -4,6 +4,7 @@ const { contentTypes } = require("necessary");
 
 const { README } = require("../constants"),
       { getPrefix } = require("../utilities/prefix"),
+      { invalidate } = require("../cache/packument"),
       { writeObject } = require("../utilities/s3"),
       { getManifestKey } = require("../utilities/key");
 
@@ -24,6 +25,10 @@ function writeManifestOperation(next, done, context) {
 
   writeObject(prefix, key, value, contentType, (success) => {
     if (success) {
+      const { packageName } = context;
+
+      invalidate(packageName);
+
       next();
 
       return;

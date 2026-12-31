@@ -1,8 +1,8 @@
 "use strict";
 
-const { get, set } = require("../cache/access"),
-      { authorise } = require("../utilities/xomi"),
+const { authorise } = require("../utilities/xomi"),
       { unauthorized } = require("../utilities/status"),
+      { store, retrieve } = require("../cache/access"),
       { accessTokenFromRequest } = require("../utilities/request");
 
 function unauthorizedOperation(next, done, context) {
@@ -17,7 +17,7 @@ function unauthorizedOperation(next, done, context) {
     return;
   }
 
-  const username = get(accessToken);
+  const username = retrieve(accessToken);
 
   if (username !== null) {
     Object.assign(context, {
@@ -38,7 +38,7 @@ function unauthorizedOperation(next, done, context) {
       return;
     }
 
-    set(accessToken, username);
+    store(accessToken, username);
 
     Object.assign(context, {
       username

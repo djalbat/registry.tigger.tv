@@ -2,16 +2,10 @@
 
 const { ACCESS_TOKEN_DELAY } = require('../constants');
 
-const accessCache = new Map();
+const cache = new Map();
 
-function get(accessToken) {
-  const username = accessCache[accessToken] || null;
-
-  return username;
-}
-
-function set(accessToken, username) {
-  accessCache[accessToken] = username;
+function store(accessToken, username) {
+  cache.set(accessToken, username);
 
   const delay = ACCESS_TOKEN_DELAY;
 
@@ -20,18 +14,24 @@ function set(accessToken, username) {
   }, delay);
 }
 
+function retrieve(accessToken) {
+  const username = cache.get(accessToken) || null;
+
+  return username;
+}
+
 function invalidate(accessToken) {
-  const username = get(accessToken);
+  const username = retrieve(accessToken);
 
   if (username === null) {
     return;
   }
 
-  delete accessCache[accessToken];
+  cache.delete(accessToken);
 }
 
 module.exports = {
-  get,
-  set,
+  store,
+  retrieve,
   invalidate
 };
