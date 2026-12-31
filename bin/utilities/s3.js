@@ -6,7 +6,7 @@ const { readableUtilities } = require("subservience"),
 
 const httpResponse = require("../httpResponse");
 
-const { UTF_8, ERROR, NOT_FOUND } = require("../constants");
+const { UTF_8, ERROR } = require("../constants");
 
 const { whilst } = asynchronousUtilities,
       { contentFromReadable } = readableUtilities,
@@ -101,6 +101,20 @@ function readObject(prefix, key, callback) {
       });
     })
     .catch((error) => {
+      const { $metadata: metadata = null } = error;
+
+      if (metadata !== null) {
+        const { httpStatusCode } = metadata;
+
+        if ((httpStatusCode == NOT_FOUND_404_STATUS_CODE) || (httpStatusCode == FORBIDDEN_403_STATUS_CODE)) {
+          const value = null;
+
+          callback(value);
+
+          return;
+        }
+      }
+
       const value = null;
 
       console.log(error)
@@ -168,20 +182,12 @@ function streamObject(prefix, key, response) {
       stream.pipe(response);
     })
     .catch((error) => {
-      const { name } = error;
-
-      if (name === NOT_FOUND) {
-        httpResponse.notFound(response);
-
-        return;
-      }
-
       const { $metadata: metadata = null } = error;
 
       if (metadata !== null) {
         const { httpStatusCode } = metadata;
 
-        if (httpStatusCode == NOT_FOUND_404_STATUS_CODE) {
+        if ((httpStatusCode == NOT_FOUND_404_STATUS_CODE) || (httpStatusCode == FORBIDDEN_403_STATUS_CODE)) {
           httpResponse.notFound(response);
 
           return;
