@@ -7,7 +7,7 @@ function tarballOperation(next, done, context) {
   const { request } = context,
         { pathname } = request,
         prefix = EMPTY_STRING,
-        key = pathname; ///
+        key = decodeURIComponent(pathname);
 
   hasObject(prefix, key, (success) => {
     if (success === null) {
