@@ -64,6 +64,8 @@ function hasObject(prefix, key, callback) {
 
       const success = null;
 
+      console.log(error)
+
       callback(success);
     });
 }
@@ -101,6 +103,8 @@ function readObject(prefix, key, callback) {
     .catch((error) => {
       const value = null;
 
+      console.log(error)
+
       callback(value);
     });
 }
@@ -128,6 +132,8 @@ function writeObject(prefix, key, vlaue, contentType, callback) {
     })
     .catch((error) => {
       const success = false;
+
+      console.log(error)
 
       callback(success);
     });
@@ -182,6 +188,8 @@ function streamObject(prefix, key, response) {
         }
       }
 
+      console.log(error)
+
       httpResponse.internalServerError(response, error);
     });
 }
@@ -205,6 +213,8 @@ function removeObject(prefix, key, callback) {
     })
     .catch((error) => {
       const success = false;
+
+      console.log(error)
 
       callback(success);
     });
@@ -305,6 +315,8 @@ function listObjectsOperation(next, done, context) {
       next();
     })
     .catch((error) => {
+      console.log(error)
+
       done();
     });
 }
