@@ -1,12 +1,12 @@
 "use strict";
 
-const { nameFromRequest, scopeFromRequest, packageNameFromRequest } = require("../utilities/request");
-
 function readParametersOperation(next, done, context) {
   const { request } = context,
-        name = nameFromRequest(request),
-        scope = scopeFromRequest(request),
-        packageName = packageNameFromRequest(request);
+        { params } = request,
+        { package: name, scope = null } = params,
+        packageName = (scope !== null) ?
+                        `@${scope}/${name}` :
+                          name; ///
 
   Object.assign(context, {
     name,

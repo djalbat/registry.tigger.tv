@@ -4,7 +4,7 @@ const { asynchronousUtilities } = require("necessary");
 
 const { getPrefix } = require("../utilities/prefix"),
       { listObjects, readObject } = require("../utilities/s3"),
-      { DIST_TAGS, EMPTY_STRING, JSON_EXTENSION, GET_PACKUMENT_MAXIMUM_KEYS} = require("../constants");
+      { DIST_TAGS, EMPTY_STRING, JSON_EXTENSION, GET_MAXIMUM_KEYS } = require("../constants");
 
 const { sequence, forEach } = asynchronousUtilities;
 
@@ -41,7 +41,7 @@ module.exports = {
 
 function listObjectsOperation(next, done, context) {
   const prefix = getPrefix(context),
-        maximumKeys = GET_PACKUMENT_MAXIMUM_KEYS;
+        maximumKeys = GET_MAXIMUM_KEYS;
 
   listObjects(prefix, maximumKeys, (objects) => {
     if (objects === null) {

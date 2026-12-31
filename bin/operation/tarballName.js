@@ -1,10 +1,9 @@
 "use strict";
 
-const { tarballNameFromRequest } = require("../utilities/request");
-
 function tarballNameOperation(next, done, context) {
   const { request } = context,
-        tarballName = tarballNameFromRequest(request);
+        { params } = request,
+        { tarball: tarballName } = params;
 
   Object.assign(context, {
     tarballName

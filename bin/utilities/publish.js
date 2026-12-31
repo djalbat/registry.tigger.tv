@@ -19,7 +19,7 @@ function getVersionNumber(json) {
 function getAttachment(json, versionNumber) {
   const { name, _attachments } = json,
         attachmentMap = _attachments, ///
-        attachmentKey = `${name}-${versionNumber}`;
+        attachmentKey = `${name}-${versionNumber}.tgz`;
 
   let attachment;
 

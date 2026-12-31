@@ -2,16 +2,16 @@
 
 const { readableUtilities } = require("subservience"),
       { headers, statusCodes, asynchronousUtilities, configurationUtilities } = require("necessary"),
-      { S3Client, GetObjectCommand, PutObjectCommand, DeleteObjectCommand, ListObjectsV2Command } = require("@aws-sdk/client-s3");
+      { S3Client, GetObjectCommand, PutObjectCommand, HeadObjectCommand, DeleteObjectCommand, ListObjectsV2Command } = require("@aws-sdk/client-s3");
 
 const httpResponse = require("../httpResponse");
 
-const { UTF_8, ERROR, CLOSE, NOT_FOUND } = require("../constants");
+const { UTF_8, ERROR, NOT_FOUND } = require("../constants");
 
 const { whilst } = asynchronousUtilities,
       { contentFromReadable } = readableUtilities,
       { CONTENT_TYPE_HEADER, CONTENT_LENGTH_HEADER } = headers,
-      { OK_200_STATUS_CODE, NOT_FOUND_404_STATUS_CODE } = statusCodes;
+      { OK_200_STATUS_CODE, FORBIDDEN_403_STATUS_CODE, NOT_FOUND_404_STATUS_CODE } = statusCodes;
 
 let client = null,
     bucket = null;
@@ -29,6 +29,43 @@ function listObjects(prefix, maximumKeys, callback) {
 
     callback(objects);
   }, context);
+}
+
+function hasObject(prefix, key, callback) {
+  const client = getClient(),
+        bucket = getBucket(),
+        Bucket = bucket,  ///
+        Key = `${prefix}${key}`,
+        command = new HeadObjectCommand({
+          Bucket,
+          Key
+        });
+
+  client.send(command)
+    .then((result) => {
+      const success = true;
+
+      callback(success)
+    })
+    .catch((error) => {
+      const { $metadata: metadata = null } = error;
+
+      if (metadata !== null) {
+        const { httpStatusCode } = metadata;
+
+        if ((httpStatusCode == NOT_FOUND_404_STATUS_CODE) || (httpStatusCode == FORBIDDEN_403_STATUS_CODE)) {
+          const success = false;
+
+          callback(success);
+
+          return;
+        }
+      }
+
+      const success = null;
+
+      callback(success);
+    });
 }
 
 function readObject(prefix, key, callback) {
@@ -122,10 +159,6 @@ function streamObject(prefix, key, response) {
         response.destroy();
       });
 
-      stream.on(CLOSE, () => {
-        response.destroy();
-      });
-
       stream.pipe(response);
     })
     .catch((error) => {
@@ -179,6 +212,7 @@ function removeObject(prefix, key, callback) {
 
 module.exports = {
   listObjects,
+  hasObject,
   readObject,
   writeObject,
   streamObject,

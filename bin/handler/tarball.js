@@ -2,7 +2,8 @@
 
 const { asynchronousUtilities } = require("necessary");
 
-const redirectOperation = require("../operation/redirect"),
+const tarballOperation = require("../operation/tarball"),
+      redirectOperation = require("../operation/redirect"),
       unauthorizedOperation = require("../operation/unauthorized"),
       internalServerErrorOperation = require("../operation/internalServerError");
 
@@ -14,6 +15,7 @@ function tarballHandler(request, response) {
   const operations = [
           internalServerErrorOperation,
           unauthorizedOperation,
+          tarballOperation,
           redirectOperation
         ],
         statusCode = null,
