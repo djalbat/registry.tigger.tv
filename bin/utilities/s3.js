@@ -1,7 +1,6 @@
 "use strict";
 
-const { readableUtilities } = require("subservience"),
-      { headers, statusCodes, asynchronousUtilities, configurationUtilities } = require("necessary"),
+const { headers, statusCodes, responseUtilities, asynchronousUtilities, configurationUtilities } = require("necessary"),
       { S3Client, GetObjectCommand, PutObjectCommand, HeadObjectCommand, DeleteObjectCommand, ListObjectsV2Command } = require("@aws-sdk/client-s3");
 
 const httpResponse = require("../httpResponse");
@@ -9,7 +8,7 @@ const httpResponse = require("../httpResponse");
 const { UTF_8, ERROR } = require("../constants");
 
 const { whilst } = asynchronousUtilities,
-      { contentFromReadable } = readableUtilities,
+      { contentFromResponse } = responseUtilities,
       { CONTENT_TYPE_HEADER, CONTENT_LENGTH_HEADER } = headers,
       { OK_200_STATUS_CODE, FORBIDDEN_403_STATUS_CODE, NOT_FOUND_404_STATUS_CODE } = statusCodes;
 
@@ -92,9 +91,9 @@ function readObject(prefix, key, callback) {
         return;
       }
 
-      const readablel = stream; ///
+      const response = stream; ///
 
-      contentFromReadable(readablel, (content) => {
+      contentFromResponse(response, (content) => {
         const value = content.toString(UTF_8);
 
         callback(value);
