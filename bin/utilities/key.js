@@ -1,6 +1,6 @@
 "use strict";
 
-const { DIST_TAGS}  = require("../constants");
+const { DIST_TAGS }  = require("../constants");
 
 function getManifestKey(context) {
   const { versionNumber } = context,

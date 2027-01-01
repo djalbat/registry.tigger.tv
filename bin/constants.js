@@ -14,10 +14,7 @@ const ERROR = "error",
       GET_MAXIMUM_KEYS = 1000,
       CHECK_MAXIMUM_KEYS = 1,
       ACCESS_TOKEN_DELAY = 60000,
-      STATIC_DIRECTORY_PATH = "static",
-      TEMPLATE_DIRECTORY_PATH = "template",
-      REMOTE_NPM_REGISTRY_HOST = "https://registry.npmjs.org",
-      INDEX_PAGE_TEMPLATE_FILE_NAME = "index.html";
+      REMOTE_NPM_REGISTRY_HOST = "https://registry.npmjs.org";
 
 module.exports = {
   ERROR,
@@ -34,8 +31,5 @@ module.exports = {
   GET_MAXIMUM_KEYS,
   CHECK_MAXIMUM_KEYS,
   ACCESS_TOKEN_DELAY,
-  STATIC_DIRECTORY_PATH,
-  TEMPLATE_DIRECTORY_PATH,
-  REMOTE_NPM_REGISTRY_HOST,
-  INDEX_PAGE_TEMPLATE_FILE_NAME
+  REMOTE_NPM_REGISTRY_HOST
 };

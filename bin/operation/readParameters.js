@@ -34,10 +34,10 @@ function readParametersOperation(next, done, context) {
   }
 
     Object.assign(context, {
-    name,
-    scope,
-    packageName
-  });
+      name,
+      scope,
+      packageName
+    });
 
   next();
 }

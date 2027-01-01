@@ -2,12 +2,10 @@
 
 const { asynchronousUtilities } = require("necessary");
 
-const okOperation = require("../operation/ok"),
-      httpResponse = require("../httpResponse"),
+const httpResponse = require("../httpResponse"),
+      redirectOperation = require("../operation/redirect"),
       packumentOperation = require("../operation/packument"),
       unauthorizedOperation = require("../operation/unauthorized"),
-      remoteRequestOperation = require("../operation/remoteRequest"),
-      remoteResponseOperation = require("../operation/remoteResponse"),
       readParametersOperation = require("../operation/readParameters"),
       internalServerErrorOperation = require("../operation/internalServerError");
 
@@ -21,14 +19,11 @@ function packumentHandler(request, response) {
           unauthorizedOperation,
           readParametersOperation,
           packumentOperation,
-          remoteRequestOperation,
-          remoteResponseOperation,
-          okOperation
+          redirectOperation
         ],
         name = null,
         scope = null,
         packageName = null,
-        remoteResponse = null,
         statusCode = null,
         username = null,
         context = {
@@ -37,7 +32,6 @@ function packumentHandler(request, response) {
           name,
           scope,
           packageName,
-          remoteResponse,
           statusCode,
           username
         };
