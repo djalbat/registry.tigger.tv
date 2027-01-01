@@ -13,7 +13,7 @@ const ERROR = "error",
       JSON_EXTENSION = ".json",
       GET_MAXIMUM_KEYS = 1000,
       CHECK_MAXIMUM_KEYS = 1,
-      ACCESS_TOKEN_DELAY = 60000,
+      ACCESS_TOKEN_DELAY = 3600000,
       REMOTE_NPM_REGISTRY_HOST = "https://registry.npmjs.org";
 
 module.exports = {
